@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>多功能诊断仪 · 状态 / 标定</title>
+  <link href="./sdo_styles.css" rel="stylesheet">
+</head>
+
+<body>
+  <!-- 顶部栏 -->
+  <div class="header link-white">
+    <div class="header-left"><a href="/" class="home-link"
+        style="font-size:1.3rem;text-decoration:none;color:white;">🏠</a></div>
+    <div class="header-center">多功能诊断仪 · 状态 / 标定</div>
+    <div class="header-right"></div>
+  </div>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+
+    <!-- ===== 连接控制 ===== -->
+    <div class="control-section">
+      <div class="section-title">🔌 连接控制</div>
+      <div class="control-row">
+        <button type="button" id="connectBtn" class="button btn-primary">连接</button>
+        <button type="button" id="disconnectBtn" class="button btn-danger" disabled>断开</button>
+        <span id="connectionStatus" class="status-text disconnected">● 未连接</span>
+      </div>
+    </div>
+
+    <!-- ===== 参数配置 ===== -->
+    <div class="control-section">
+      <div class="section-title">⚙️ 参数配置</div>
+      <div class="config-grid">
+        <div class="config-item">
+          <label for="baudrate">波特率 (kbps)</label>
+          <select id="baudrate">
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="125">125</option>
+            <option value="250">250</option>
+            <option value="500" selected>500</option>
+            <option value="800">800</option>
+            <option value="1000">1000</option>
+          </select>
+        </div>
+        <div class="config-item">
+          <label for="nodeId">节点地址</label>
+          <input type="text" id="nodeId" value="0x7C" placeholder="例如 0x7C">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 标定文件选择 ===== -->
+    <div class="control-section">
+      <div class="section-title">📂 标定文件</div>
+      <div class="file-row">
+        <button type="button" id="browserLocalSdoFileBtn" class="button btn-secondary">浏览本地文件</button>
+        <button type="button" id="browserDiagSdoFileBtn" class="button btn-secondary">浏览诊断仪文件</button>
+        <span id="confirmedSdoFileName" class="confirmed-file-name"
+          style="word-break:break-all;white-space:normal;line-height:1.4;">未选择文件</span>
+      </div>
+    </div>
+
+    <!-- ===== 文件浏览器弹窗 ===== -->
+    <div id="fileBrowserOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal">
+        <div class="file-browser-header">
+          <button type="button" id="fileBrowserRootBtn" class="button btn-sm btn-secondary"
+            style="flex-shrink:0;">根目录</button>
+          <span id="fileBrowserTitle" class="file-browser-title" style="flex:1;text-align:center;">诊断仪文件</span>
+          <button type="button" id="fileBrowserCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="file-browser-path" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="color:#888;font-size:0.8rem;flex-shrink:0;">当前路径：</span>
+          <span id="fileBrowserPath"
+            style="color:#4fc3f7;font-size:0.85rem;font-family:monospace;word-break:break-all;flex:1;"></span>
+        </div>
+        <div class="file-browser-columns">
+          <span class="col-name">名称</span>
+          <span class="col-size">大小</span>
+        </div>
+        <div class="file-browser-list" id="fileBrowserList">
+          <div class="file-browser-loading">加载中...</div>
+        </div>
+        <div class="file-browser-footer">
+          <button type="button" id="fileBrowserConfirmBtn" class="button btn-success" disabled>确定</button>
+          <button type="button" id="fileBrowserCancelBtn" class="button btn-secondary">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SDO 编辑弹窗 ===== -->
+    <div id="sdoEditOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal">
+        <div class="file-browser-header">
+          <button type="button" id="sdoEditRefreshBtn" class="button btn-sm btn-secondary"
+            style="flex-shrink:0;">刷新</button>
+          <span class="file-browser-title" style="flex:1;text-align:center;">编辑 SDO</span>
+          <button type="button" id="sdoEditCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="sdo-edit-info">
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">ID</span>
+            <span class="sdo-edit-info-value" id="sdoEditId">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">名称</span>
+            <span class="sdo-edit-info-value" id="sdoEditName">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">当前值</span>
+            <span class="sdo-edit-info-value" id="sdoEditValue">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">单位</span>
+            <span class="sdo-edit-info-value" id="sdoEditUnit">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">索引</span>
+            <span class="sdo-edit-info-value" id="sdoEditIndex">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">数据类型</span>
+            <span class="sdo-edit-info-value" id="sdoEditDataType">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">字节</span>
+            <span class="sdo-edit-info-value" id="sdoEditDataPosition">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">位</span>
+            <span class="sdo-edit-info-value" id="sdoEditDataBit">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">系数</span>
+            <span class="sdo-edit-info-value" id="sdoEditFactor">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">偏移量</span>
+            <span class="sdo-edit-info-value" id="sdoEditOffset">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">范围</span>
+            <span class="sdo-edit-info-value" id="sdoEditDataRange">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">操作权限</span>
+            <span class="sdo-edit-info-value" id="sdoEditPermission">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">备注</span>
+            <span class="sdo-edit-info-value" id="sdoEditNote">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">原始数据</span>
+            <span class="sdo-edit-info-value" id="sdoEditData">-</span>
+          </div>
+        </div>
+        <div class="sdo-edit-field">
+          <label for="sdoEditInputContainer">新值</label>
+          <div class="sdo-edit-input-row">
+            <!-- 动态替换的控件容器 -->
+            <div id="sdoEditInputContainer"></div>
+            <button id="sdoEditQuickWriteBtn" class="button btn-success sdo-edit-quick-btn" type="button" title="快速写入"
+              disabled>
+              <svg class="icon-fast" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+              </svg>
+            </button>
+          </div>
+          <span id="sdoEditError" class="sdo-edit-field-error"></span>
+        </div>
+        <div class="file-browser-footer">
+          <button type="button" id="sdoEditConfirmBtn" class="button btn-success" disabled>写入</button>
+          <button type="button" id="sdoEditCancelBtn" class="button btn-secondary">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SDO 数据标定分组展开/折叠操作弹窗 ===== -->
+    <div id="sdoGroupOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal" style="max-width:360px;">
+        <div class="file-browser-header">
+          <button type="button" class="button btn-sm btn-secondary" style="visibility: hidden;"></button>
+          <span class="file-browser-title" style="flex:1;text-align:center;">分组操作</span>
+          <button type="button" id="sdoGroupCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="sdo-group-actions">
+          <button type="button" id="sdoGroupExpandAllBtn" class="button btn-success">展开全部</button>
+          <button type="button" id="sdoGroupCollapseAllBtn" class="button btn-secondary">折叠全部</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DBC 菜单弹窗 ===== -->
+    <div id="dbcMenuOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal">
+        <div class="file-browser-header">
+          <button type="button" class="button btn-sm btn-secondary" style="visibility:hidden;"></button>
+          <span class="file-browser-title" style="flex:1;text-align:center;">DBC 文件</span>
+          <button type="button" id="dbcMenuCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="dbc-file-btn-section">
+          <button type="button" id="browserLocalDbcFileBtn" class="button btn-secondary">浏览本地文件</button>
+          <button type="button" id="browserDiagDbcFileBtn" class="button btn-secondary">浏览诊断仪文件</button>
+        </div>
+        <div class="file-browser-columns">
+          <span class="col-name">文件</span>
+          <span class="col-size">操作</span>
+        </div>
+        <div class="file-browser-list" id="dbcFileList">
+          <div class="file-browser-empty">暂无文件</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 侧边面板分组操作弹窗 ===== -->
+    <div id="sideGroupOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal" style="max-width:360px;">
+        <div class="file-browser-header">
+          <button type="button" class="button btn-sm btn-secondary" style="visibility: hidden;"></button>
+          <span class="file-browser-title" style="flex:1;text-align:center;">分组操作</span>
+          <button type="button" id="sideGroupCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="sdo-group-actions">
+          <button type="button" id="sideGroupExpandAllBtn" class="button btn-success">展开全部</button>
+          <button type="button" id="sideGroupCollapseAllBtn" class="button btn-secondary">折叠全部</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 侧边面板中的信号详情弹窗 ===== -->
+    <div id="signalDetailOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal">
+        <div class="file-browser-header">
+          <button type="button" class="button btn-sm btn-secondary" style="visibility:hidden;"></button>
+          <span class="file-browser-title" style="flex:1;text-align:center;">信号详情</span>
+          <button type="button" id="signalDetailCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="sdo-edit-info">
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">文件</span>
+            <span class="sdo-edit-info-value" id="signalDetailDbcName">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">消息</span>
+            <span class="sdo-edit-info-value" id="signalDetailMsgName">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">描述</span>
+            <span class="sdo-edit-info-value" id="signalDetailMsgDesc">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">ID(DLC)</span>
+            <span class="sdo-edit-info-value" id="signalDetailMsgIdDlc">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">周期(类型)</span>
+            <span class="sdo-edit-info-value" id="signalDetailMsgCycleType">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">信号</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigName">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">描述</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigDesc">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">起始位</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigStartBit">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">长度</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigLength">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">字节序</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigByteOrder">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">数据类型</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigDataType">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">系数</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigScale">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">偏移量</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigOffset">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">范围</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigRange">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">单位</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigUnit">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">值表</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigValueTable">-</span>
+          </div>
+          <div class="sdo-edit-info-row">
+            <span class="sdo-edit-info-label">复用</span>
+            <span class="sdo-edit-info-value" id="signalDetailSigMux">-</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SDO 数据标定 ===== -->
+    <div class="control-section" id="sdoDataSection" style="display:none;">
+      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="flex-shrink:0;">🎛️ 数据标定</span>
+        <input type="text" id="sdoSearchInput" class="sdo-search-input" placeholder="搜索名称...">
+        <button type="button" id="sdoRefreshAllBtn" class="button btn-sm btn-secondary"
+          style="flex-shrink:0;">刷新</button>
+      </div>
+      <div class="sdo-table-container">
+        <table class="sdo-table">
+          <thead>
+            <tr>
+              <td>ID</td>
+              <td>Name</td>
+              <td>Value</td>
+              <td>Unit</td>
+              <td>Type</td>
+              <td>RW</td>
+            </tr>
+          </thead>
+          <tbody id="sdoTableBody">
+            <!-- 动态生成 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== 侧边按钮 ===== -->
+    <div id="sideButton" class="side-button" title="DBC 状态显示">
+      <span class="side-button-icon">📊</span>
+      <span class="side-button-text">DBC</span>
+    </div>
+
+    <!-- ===== 侧边面板（由侧边按钮控制） ===== -->
+    <div id="sidePanel" class="side-panel">
+      <div class="side-panel-title-bar">
+        <span class="side-panel-title">📊 状态显示</span>
+        <div class="side-panel-title-actions">
+          <button type="button" class="side-panel-menu-btn" id="sidePanelMenuBtn" title="DBC 文件">☰</button>
+          <button type="button" class="side-panel-close" id="sidePanelCloseBtn">✕</button>
+        </div>
+      </div>
+      <div class="side-panel-body" id="sidePanelBody">
+        <div class="side-panel-section">
+          <div class="sdo-table-container side-panel-table-container">
+            <table class="sdo-table side-panel-table">
+              <thead>
+                <tr>
+                  <td>MsgID</td>
+                  <td>Name</td>
+                  <td>DLC</td>
+                  <td>Size</td>
+                  <td>Data</td>
+                </tr>
+              </thead>
+              <tbody id="sidePanelTbody">
+                <tr>
+                  <td colspan="5" class="side-panel-empty">暂无数据</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="side-panel-footer">
+            <span id="canRxIndicator" class="can-rx-indicator" title="收到 CAN 数据"></span>
+            <button type="button" id="sidePanelStartBtn"
+              class="button btn-sm btn-success side-panel-canbrg-btn">启动</button>
+            <button type="button" id="sidePanelStopBtn" class="button btn-sm btn-danger side-panel-canbrg-btn"
+              disabled>停止</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 消息日志 ===== -->
+    <div class="control-section message-section">
+      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>💬 消息日志</span>
+        <button type="button" id="clearMsgBtn" class="button btn-sm btn-secondary" style="flex-shrink:0;">清空</button>
+      </div>
+      <div class="message-container" id="messageContainer">
+        <div class="message system"><span class="time">[系统]</span>准备就绪</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer-note ">多功能诊断仪 · V0.0.1</div>
+
+  <!-- 加载脚本 -->
+  <script>
+    function loadScript(src, timeout = 10000) {
+      console.log(`Loading JS script, src="${src}"`);
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        const timer = setTimeout(() => {
+          script.remove();
+          reject(new Error(`Timeout, src="${src}"`));
+        }, timeout);
+        script.onload = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        script.onerror = () => {
+          clearTimeout(timer);
+          reject(new Error(`Error, src="${src}"`));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function loadWithFallback(primary, backup, name) {
+      return loadScript(primary).catch((err) => {
+        console.error(err.message);
+        if (backup) {
+          console.warn('Use the backup JS script');
+          return loadScript(backup).catch((err2) => {
+            console.error(err2.message);
+            throw new Error(`${name} 脚本加载失败`);
+          });
+        } else {
+          throw new Error(`${name} 脚本加载失败`);
+        }
+      });
+    }
+
+    loadWithFallback(
+      'https://cdn.jsdmirror.com/npm/exceljs@4.4.0/dist/exceljs.min.js',
+      'https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js',
+      'ExcelJS')
+      .then(() => loadWithFallback('./sdo_scripts.js', null, 'SDO'))
+      .then(() => console.log('All JS scripts loaded successfully'))
+      .catch(err => {
+        console.error(err.message);
+        alert(err.message + '，请检查网络连接后刷新页面重试！');
+      });
+  </script>
+</body>
+
+</html>

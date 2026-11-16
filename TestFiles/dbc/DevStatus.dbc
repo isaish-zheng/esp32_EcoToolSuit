@@ -1,0 +1,71 @@
+VERSION ""
+
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: A1 VCU
+
+
+BO_ 2633044092 DevST1: 8 VCU
+ SG_ Voltage : 0|16@1+ (0.1,0) [0|6550] "V"  A1
+ SG_ Power : 32|32@1- (1,0) [-3.4E+038|3.4E+038] "W"  A1
+
+BO_ 2633056380 DevST2: 8 VCU
+ SG_ Gear : 0|8@1- (1,0) [-128|127] ""  A1
+ SG_ Aviable : 25|1@1+ (1,0) [0|1] ""  A1
+ SG_ Ratio : 32|32@1- (1,0) [-3.4E+038|3.4E+038] ""  A1
+
+BO_ 2633058172 DevST3: 8 VCU
+ SG_ Speed : 0|32@1- (1,0) [-3.4E+038|3.4E+038] "rpm"  A1
+ SG_ Torque : 32|32@1- (1,0) [-3.4E+038|3.4E+038] "N.m"  A1
+
+
+
+CM_ SG_ 2633044092 Voltage "든箕，V";
+BA_DEF_ BO_  "GenMsgSendType" ENUM  "Cycle","Event";
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_  "GenMsgSendType" "";
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 2633044092 500;
+BA_ "GenMsgSendType" BO_ 2633044092 0;
+BA_ "GenMsgCycleTime" BO_ 2633056380 500;
+BA_ "GenMsgSendType" BO_ 2633056380 0;
+BA_ "GenMsgCycleTime" BO_ 2633058172 500;
+BA_ "GenMsgSendType" BO_ 2633058172 0;
+VAL_ 2633056380 Gear -1 "R도" 0 "N도" 1 "D1도" 2 "D2도" 3 "D3도" 4 "D4도" ;
+VAL_ 2633056380 Aviable 0 "False" 1 "True" ;
+SIG_VALTYPE_ 2633044092 Power : 1;
+SIG_VALTYPE_ 2633056380 Ratio : 1;
+SIG_VALTYPE_ 2633058172 Speed : 1;
+SIG_VALTYPE_ 2633058172 Torque : 1;
+

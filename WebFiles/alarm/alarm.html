@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>多功能诊断仪 · 报警 / 诊断</title>
+  <link href="./alarm_styles.css" rel="stylesheet">
+</head>
+
+<body>
+  <!-- 顶部栏 -->
+  <div class="header link-white">
+    <div class="header-left"><a href="/" class="home-link"
+        style="font-size:1.3rem;text-decoration:none;color:white;">🏠</a></div>
+    <div class="header-center">多功能诊断仪 · 报警 / 诊断</div>
+    <div class="header-right"></div>
+  </div>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+
+    <!-- ===== 连接控制 ===== -->
+    <div class="control-section">
+      <div class="section-title">🔌 连接控制</div>
+      <div class="control-row">
+        <button type="button" id="connectBtn" class="button btn-primary">连接</button>
+        <button type="button" id="disconnectBtn" class="button btn-danger" disabled>断开</button>
+        <span id="connectionStatus" class="status-text disconnected">● 未连接</span>
+      </div>
+    </div>
+
+    <!-- ===== 参数配置 ===== -->
+    <div class="control-section">
+      <div class="section-title">⚙️ 参数配置</div>
+      <div class="config-grid">
+        <div class="config-item">
+          <label for="baudrate">波特率 (kbps)</label>
+          <select id="baudrate">
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="125">125</option>
+            <option value="250">250</option>
+            <option value="500" selected>500</option>
+            <option value="800">800</option>
+            <option value="1000">1000</option>
+          </select>
+        </div>
+        <div class="config-item" style="visibility:hidden;">
+          <label for="nodeId">节点地址</label>
+          <input type="text" id="nodeId" value="0x7C" placeholder="例如 0x7C">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 报警文件选择 ===== -->
+    <div class="control-section">
+      <div class="section-title">📂 报警文件</div>
+      <div class="file-row">
+        <button type="button" id="browserLocalAlarmFileBtn" class="button btn-secondary">浏览本地文件</button>
+        <button type="button" id="browserDiagAlarmFileBtn" class="button btn-secondary">浏览诊断仪文件</button>
+        <span id="confirmedAlarmFileName" class="confirmed-file-name"
+          style="word-break:break-all;white-space:normal;line-height:1.4;">未选择文件</span>
+      </div>
+    </div>
+
+    <!-- ===== 文件浏览器弹窗 ===== -->
+    <div id="fileBrowserOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal">
+        <div class="file-browser-header">
+          <button type="button" id="fileBrowserRootBtn" class="button btn-sm btn-secondary"
+            style="flex-shrink:0;">根目录</button>
+          <span id="fileBrowserTitle" class="file-browser-title" style="flex:1;text-align:center;">诊断仪文件</span>
+          <button type="button" id="fileBrowserCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="file-browser-path" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="color:#888;font-size:0.8rem;flex-shrink:0;">当前路径：</span>
+          <span id="fileBrowserPath"
+            style="color:#4fc3f7;font-size:0.85rem;font-family:monospace;word-break:break-all;flex:1;"></span>
+        </div>
+        <div class="file-browser-columns">
+          <span class="col-name">名称</span>
+          <span class="col-size">大小</span>
+        </div>
+        <div class="file-browser-list" id="fileBrowserList">
+          <div class="file-browser-loading">加载中...</div>
+        </div>
+        <div class="file-browser-footer">
+          <button type="button" id="fileBrowserConfirmBtn" class="button btn-success" disabled>确定</button>
+          <button type="button" id="fileBrowserCancelBtn" class="button btn-secondary">取消</button>
+        </div>
+      </div>
+    </div>
+    <!-- ===== 报警详情弹窗 ===== -->
+    <div id="alarmDetailOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal">
+        <div class="file-browser-header">
+          <button type="button" class="button btn-sm btn-secondary" style="visibility:hidden;"></button>
+          <span class="file-browser-title" style="flex:1;text-align:center;">报警详情</span>
+          <button type="button" id="alarmDetailCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="alarm-detail-info">
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">故障码</span>
+            <span class="alarm-detail-info-value" id="alarmDetailCode">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">名称</span>
+            <span class="alarm-detail-info-value" id="alarmDetailName">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">CAN ID</span>
+            <span class="alarm-detail-info-value" id="alarmDetailCanId">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">字节</span>
+            <span class="alarm-detail-info-value" id="alarmDetailByte">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">位</span>
+            <span class="alarm-detail-info-value" id="alarmDetailBit">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">等级</span>
+            <span class="alarm-detail-info-value" id="alarmDetailLevel">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">解决方案</span>
+            <span class="alarm-detail-info-value" id="alarmDetailSolution">-</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 实时报警 ===== -->
+    <div class="control-section" id="alarmDataSection" style="display:none;">
+      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="flex-shrink:0;">🚨 实时报警</span>
+        <div class="section-title-actions">
+          <span id="canRxIndicator" class="can-rx-indicator" title="收到 CAN 数据"></span>
+          <button type="button" id="alarmStartBtn" class="button btn-sm btn-success" style="flex-shrink:0;">启动</button>
+          <button type="button" id="alarmStopBtn" class="button btn-sm btn-danger" style="flex-shrink:0;"
+            disabled>停止</button>
+        </div>
+      </div>
+      <div class="alarm-table-container">
+        <table class="alarm-table">
+          <thead>
+            <tr>
+              <td>Code</td>
+              <td>Name</td>
+              <td>ArriveTime</td>
+              <td>LastTime</td>
+            </tr>
+          </thead>
+          <tbody id="alarmTableBody">
+            <!-- 动态生成 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== 侧边按钮 ===== -->
+    <div id="sideButton" class="side-button" title="历史报警">
+      <span class="side-button-icon">📜</span>
+      <span class="side-button-text">ALM</span>
+    </div>
+
+    <!-- ===== 侧边面板（由侧边按钮控制） ===== -->
+    <div id="sidePanel" class="side-panel">
+      <div class="side-panel-title-bar">
+        <span class="side-panel-title">📜 历史报警</span>
+        <div class="side-panel-title-actions">
+          <button type="button" class="side-panel-menu-btn" id="sidePanelMenuBtn" title="菜单"
+            style="visibility:hidden;">☰</button>
+          <button type="button" class="side-panel-close" id="sidePanelCloseBtn">✕</button>
+        </div>
+      </div>
+      <div class="side-panel-body" id="sidePanelBody">
+        <div class="side-panel-section">
+          <div class="alarm-table-container side-panel-table-container">
+            <table class="alarm-table side-panel-table">
+              <thead>
+                <tr>
+                  <td></td>
+                  <td>Code</td>
+                  <td>Name</td>
+                  <td>ArriveTime</td>
+                  <td>LeaveTime</td>
+                </tr>
+              </thead>
+              <tbody id="sidePanelTbody">
+                <tr>
+                  <td></td>
+                  <td colspan="4" class="side-panel-empty">暂无历史报警</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="side-panel-footer">
+            <button type="button" id="exportHistoryBtn" class="button btn-sm btn-success">导出</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 消息日志 ===== -->
+    <div class="control-section message-section">
+      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>💬 消息日志</span>
+        <button type="button" id="clearMsgBtn" class="button btn-sm btn-secondary" style="flex-shrink:0;">清空</button>
+      </div>
+      <div class="message-container" id="messageContainer">
+        <div class="message system"><span class="time">[系统]</span>准备就绪</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer-note ">多功能诊断仪 · V0.0.1</div>
+
+  <!-- 加载脚本 -->
+  <script>
+    function loadScript(src, timeout = 10000) {
+      console.log(`Loading JS script, src="${src}"`);
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        const timer = setTimeout(() => {
+          script.remove();
+          reject(new Error(`Timeout, src="${src}"`));
+        }, timeout);
+        script.onload = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        script.onerror = () => {
+          clearTimeout(timer);
+          reject(new Error(`Error, src="${src}"`));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function loadWithFallback(primary, backup, name) {
+      return loadScript(primary).catch((err) => {
+        console.error(err.message);
+        if (backup) {
+          console.warn('Use the backup JS script');
+          return loadScript(backup).catch((err2) => {
+            console.error(err2.message);
+            throw new Error(`${name} 脚本加载失败`);
+          });
+        } else {
+          throw new Error(`${name} 脚本加载失败`);
+        }
+      });
+    }
+
+    loadWithFallback(
+      'https://cdn.jsdmirror.com/npm/exceljs@4.4.0/dist/exceljs.min.js',
+      'https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js',
+      'ExcelJS')
+      .then(() => loadWithFallback('./alarm_scripts.js', null, 'ALARM'))
+      .then(() => console.log('All JS scripts loaded successfully'))
+      .catch(err => {
+        console.error(err.message);
+        alert(err.message + '，请检查网络连接后刷新页面重试！');
+      });
+  </script>
+</body>
+
+</html>

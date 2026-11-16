@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>多功能诊断仪 · 设置</title>
+  <link href="./settings_styles.css" rel="stylesheet" />
+  <script src="./settings_scripts.js" defer></script>
+</head>
+
+<body>
+  <!-- ===== 顶部栏 ===== -->
+  <div class="header link-white">
+    <div class="header-left">
+      <a href="/" class="home-link">🏠</a>
+    </div>
+    <div class="header-center">多功能诊断仪 · 设置</div>
+    <div class="header-right"></div>
+  </div>
+
+  <!-- ===== 主容器 ===== -->
+  <div class="settings-container">
+    <!-- ===== 自动重连 U 盘 ===== -->
+    <div class="control-section">
+      <div class="section-title">⚙️ 通用设置</div>
+      <div class="setting-row">
+        <label for="autoResetMsc" class="setting-label">
+          <input type="checkbox" id="autoResetMsc" />
+          自动重连 USB MSC
+        </label>
+        <span class="setting-desc">上传或删除文件后自动重连 USB MSC</span>
+      </div>
+      <div class="setting-row">
+        <label for="showSystemFile" class="setting-label">
+          <input type="checkbox" id="showSystemFile" />
+          显示系统文件
+        </label>
+        <span class="setting-desc">显示系统文件夹及其文件 /System/</span>
+      </div>
+    </div>
+
+    <!-- ===== Wi-Fi 设置 ===== -->
+    <div class="control-section">
+      <div class="section-title">📶 Wi-Fi 设置</div>
+      <form id="wifiForm" class="wifi-form">
+
+        <!-- Wi-Fi 模式选择 -->
+        <div class="form-group">
+          <label class="form-label">模式</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" id="ap" name="wifimode" value="ap" required />
+              热点
+            </label>
+            <label class="radio-label">
+              <input type="radio" id="sta" name="wifimode" value="sta" />
+              无线
+            </label>
+            <label class="radio-label">
+              <input type="radio" id="apsta" name="wifimode" value="apsta" disabled />
+              热点+无线
+            </label>
+          </div>
+        </div>
+
+        <!-- AP 模式字段 -->
+        <div id="apFields" class="form-group hidden">
+          <label class="form-label" for="apssid">热点名称</label>
+          <input type="text" id="apssid" name="apssid" class="form-input" placeholder="输入热点名称" />
+          <div id="apssidError" class="error"></div>
+          <label class="form-label" for="appassword" style="margin-top:8px;">热点密码</label>
+          <div style="position:relative;width:100%;">
+            <input type="password" id="appassword" name="appassword" class="form-input" placeholder="不设密码请留空"
+              style="padding-right:44px;" />
+            <button type="button" class="toggle-password" data-target="appassword" aria-label="显示/隐藏密码">👁️</button>
+          </div>
+          <div id="appasswordError" class="error"></div>
+        </div>
+
+        <!-- STA 模式字段 -->
+        <div id="staFields" class="form-group hidden">
+          <label class="form-label" for="stassid">无线名称</label>
+          <input type="text" id="stassid" name="stassid" class="form-input" placeholder="输入无线名称" />
+          <div id="stassidError" class="error"></div>
+          <label class="form-label" for="stapassword" style="margin-top:8px;">无线密码</label>
+          <div style="position:relative;width:100%;">
+            <input type="password" id="stapassword" name="stapassword" class="form-input" placeholder="无需密码请留空"
+              style="padding-right:44px;" />
+            <button type="button" class="toggle-password" data-target="stapassword" aria-label="显示/隐藏密码">👁️</button>
+          </div>
+          <div id="stapasswordError" class="error"></div>
+        </div>
+
+        <button type="submit" class="button submit-btn" id="settingsSubmitBtn" disabled>确定</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer-note">多功能诊断仪 · V0.0.1</div>
+</body>
+
+</html>

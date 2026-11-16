@@ -1,0 +1,5 @@
+dependencies:
+  espressif/canopennode:
+    version: '*'
+  idf:
+    version: '>=5.5.4'

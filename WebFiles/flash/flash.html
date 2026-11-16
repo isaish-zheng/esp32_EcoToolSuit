@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>多功能诊断仪 · 程序刷写</title>
+  <link href="./flash_styles.css" rel="stylesheet">
+  <script src="./flash_scripts.js" defer></script>
+</head>
+
+<body>
+  <!-- 顶部栏 -->
+  <div class="header link-white">
+    <div class="header-left"><a href="/" class="home-link"
+        style="font-size:1.3rem;text-decoration:none;color:white;">🏠</a></div>
+    <div class="header-center">多功能诊断仪 · 程序刷写</div>
+    <div class="header-right"></div>
+  </div>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+
+    <!-- ===== 连接控制 ===== -->
+    <div class="control-section">
+      <div class="section-title">🔌 连接控制</div>
+      <div class="control-row">
+        <button id="connectBtn" class="button btn-primary">连接</button>
+        <button id="disconnectBtn" class="button btn-danger" disabled>断开</button>
+        <span id="connectionStatus" class="status-text disconnected">● 未连接</span>
+      </div>
+    </div>
+
+    <!-- ===== 参数配置 ===== -->
+    <div class="control-section">
+      <div class="section-title">⚙️ 参数配置</div>
+      <div class="config-grid">
+        <div class="config-item">
+          <label for="protocol">协议</label>
+          <select id="protocol">
+            <option value="UDS" selected>UDS</option>
+            <option value="CCP">CCP</option>
+          </select>
+        </div>
+        <div class="config-item">
+          <label for="baudrate">波特率 (kbps)</label>
+          <select id="baudrate">
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="125">125</option>
+            <option value="250">250</option>
+            <option value="500" selected>500</option>
+            <option value="800">800</option>
+            <option value="1000">1000</option>
+          </select>
+        </div>
+        <div class="config-item">
+          <label for="requestAddr">请求地址</label>
+          <input type="text" id="requestAddr" value="0x791" placeholder="例如 0x791">
+        </div>
+        <div class="config-item">
+          <label for="responseAddr">响应地址</label>
+          <input type="text" id="responseAddr" value="0x799" placeholder="例如 0x799">
+        </div>
+        <div class="config-item">
+          <label for="functionAddr" id="functionAddrLabel">功能地址</label>
+          <input type="text" id="functionAddr" value="0x7DF" placeholder="例如 0x7DF">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 刷写文件选择 ===== -->
+    <div class="control-section">
+      <div class="section-title">📂 刷写文件</div>
+      <div class="file-row">
+        <button id="browserDiagFlashFileBtn" class="button btn-secondary">浏览诊断仪文件</button>
+        <span id="confirmedFlashFileName" class="confirmed-file-name"
+          style="word-break:break-all;white-space:normal;line-height:1.4;">未选择文件</span>
+      </div>
+    </div>
+
+    <!-- ===== 文件浏览器弹窗 ===== -->
+    <div id="fileBrowserOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal">
+        <div class="file-browser-header">
+          <button id="fileBrowserRootBtn" class="button btn-sm btn-secondary" style="flex-shrink:0;">根目录</button>
+          <span id="fileBrowserTitle" class="file-browser-title" style="flex:1;text-align:center;">选择文件</span>
+          <button id="fileBrowserCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="file-browser-path" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="color:#888;font-size:0.8rem;flex-shrink:0;">当前路径：</span>
+          <span id="fileBrowserPath"
+            style="color:#4fc3f7;font-size:0.85rem;font-family:monospace;word-break:break-all;flex:1;"></span>
+        </div>
+        <div class="file-browser-columns">
+          <span class="col-name">名称</span>
+          <span class="col-size">大小</span>
+        </div>
+        <div class="file-browser-list" id="fileBrowserList">
+          <div class="file-browser-loading">加载中...</div>
+        </div>
+        <div class="file-browser-footer">
+          <button id="fileBrowserConfirmBtn" class="button btn-success" disabled>确定</button>
+          <button id="fileBrowserCancelBtn" class="button btn-secondary">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 刷写控制 ===== -->
+    <div class="control-section">
+      <div class="section-title">⬇️ 刷写控制</div>
+      <div class="control-row">
+        <button id="downloadBtn" class="button btn-success" disabled>刷写</button>
+      </div>
+    </div>
+
+    <!-- ===== 进度条 ===== -->
+    <div class="control-section" id="progressSection" style="display:none">
+      <div class="section-title">🚀 刷写进度</div>
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+        <span class="progress-text" id="progressText">0%</span>
+      </div>
+    </div>
+
+    <!-- ===== 消息日志 ===== -->
+    <div class="control-section message-section">
+      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>💬 消息日志</span>
+        <button id="clearMsgBtn" class="button btn-sm btn-secondary" style="flex-shrink:0;">清空</button>
+      </div>
+      <div class="message-container" id="messageContainer">
+        <div class="message system"><span class="time">[系统]</span>准备就绪</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer-note">多功能诊断仪 · V0.0.1</div>
+</body>
+
+</html>

@@ -1,0 +1,36 @@
+menu "Eco Tool Suit Configuration"
+
+    menu "TWAI Configuration"
+        config TWAI_NODE_TX_GPIO
+            hex "TX GPIO Pin"
+            range 0 48
+            default 0x01
+            help
+                GPIO pin for twai TX.
+                Valid range: 0-48 (ESP32-S3 supports GPIO0-48)
+                Default: GPIO1
+
+        config TWAI_NODE_RX_GPIO
+            hex "RX GPIO Pin"
+            range 0 48
+            default 0x02
+            help
+                GPIO pin for twai RX (CAN receive).
+                Valid range: 0-48 (ESP32-S3 supports GPIO0-48)
+                Default: GPIO2
+
+        config TWAI_NODE_FAIL_RETRY_CNT
+            int "Retry Count Limit If Failed"
+            range -1 15
+            default 3
+            help
+                Hardware retry limit if failed, range [-1:15], -1 for re-trans forever.
+
+        config TWAI_NODE_TX_QUEUE_DEPTH
+            int "TX Queue Depth"
+            range 1 128
+            default 16
+            help
+                Depth of the transmit queue for TWAI messages.
+    endmenu
+endmenu

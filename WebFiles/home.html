@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>多功能诊断仪 · 主页</title>
+  <link href="/home_styles.css" rel="stylesheet">
+  <script src="/home_scripts.js" defer></script>
+</head>
+
+<body>
+  <!-- 顶部栏 -->
+  <div class="header">
+    <div class="header-left"></div>
+    <div class="header-center">多功能诊断仪 · 主页</div>
+    <div class="header-right"></div>
+  </div>
+
+  <!-- 卡片网格 -->
+  <div class="dashboard" id="cardContainer">
+    <!-- 文件管理 -->
+    <div class="card" data-url="/filemanager/" data-status="ready" data-title="文件管理">
+      <div class="card-icon">📂</div>
+      <div class="card-title">文件管理</div>
+      <div class="card-badge ready">✅ 可用</div>
+      <div class="card-desc">浏览 / 上传 / 删除</div>
+    </div>
+
+    <!-- 程序刷写 -->
+    <div class="card" data-url="/flash/flash.html" data-status="ready" data-title="程序刷写">
+      <div class="card-icon">📥</div>
+      <div class="card-title">程序刷写</div>
+      <div class="card-badge ready">✅ 可用</div>
+      <div class="card-desc">UDS/CCP 刷写程序</div>
+    </div>
+
+    <!-- 状态 / 标定 -->
+    <div class="card" data-url="/sdo/sdo.html" data-status="ready" data-title="状态 / 标定">
+      <div class="card-icon">🎛️</div>
+      <div class="card-title">状态 / 标定</div>
+      <div class="card-badge ready">✅ 可用</div>
+      <div class="card-desc">DBC 状态 / CANopen SDO 标定</div>
+    </div>
+
+    <!-- 诊断 -->
+    <div class="card" data-url="/alarm/alarm.html" data-status="ready" data-title="报警 / 诊断">
+      <div class="card-icon">🛠</div>
+      <div class="card-title">报警 / 诊断</div>
+      <div class="card-badge ready">✅ 可用</div>
+      <div class="card-desc">实时报警、故障诊断</div>
+    </div>
+
+    <!-- CAN 记录 -->
+    <div class="card" data-url="/canrec/canrec.html" data-status="ready" data-title="CAN 记录">
+      <div class="card-icon">📝</div>
+      <div class="card-title">CAN 记录</div>
+      <div class="card-badge ready">✅ 可用</div>
+      <div class="card-desc">记录 CAN 总线数据</div>
+    </div>
+
+    <!-- CCP 测量 -->
+    <!-- <div class="card disabled" data-url="/" data-status="pending" data-title="CCP 测量">
+            <div class="card-icon">📈</div>
+            <div class="card-title">CCP 测量</div>
+            <div class="card-badge pending">⏳ 开发中</div>
+            <div class="card-desc">CCP 测量数据</div>
+        </div> -->
+
+    <!-- CCP 标定 -->
+    <!-- <div class="card disabled" data-url="/" data-status="pending" data-title="CCP 标定">
+            <div class="card-icon">📊</div>
+            <div class="card-title">CCP 标定</div>
+            <div class="card-badge pending">⏳ 开发中</div>
+            <div class="card-desc">CCP 标定数据</div>
+        </div> -->
+
+    <!-- 更多功能 -->
+    <div class="card disabled" data-url="/" data-status="pending" data-title="更多">
+      <div class="card-icon">☰</div>
+      <div class="card-title">更多功能</div>
+      <div class="card-badge pending">⏳ 开发中</div>
+      <div class="card-desc">敬请期待</div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <a href="/settings/settings.html" class="bottom-nav-item">⚙️ 设置</a>
+  </div>
+  <div class="footer-note">多功能诊断仪 · V0.0.1</div>
+</body>
+
+</html>

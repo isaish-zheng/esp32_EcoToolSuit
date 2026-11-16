@@ -1,0 +1,10 @@
+dependencies:
+  idf: '>=5.5.4'
+description: CANopenNode protocol implementation for ESP-IDF
+issues: https://github.com/espressif/esp-twai-components/issues
+repository: git://github.com/espressif/esp-twai-components.git
+repository_info:
+  commit_sha: e78eb759c22f350131b93da0460ee46035442f91
+  path: protocol_stacks/canopennode
+url: https://github.com/espressif/esp-twai-components/tree/main/protocol_stacks/canopennode
+version: 0.1.0

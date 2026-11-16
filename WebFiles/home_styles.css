@@ -1,0 +1,281 @@
+/* ===== 全局重置 ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #222222;
+  min-width: 300px;
+  font-family: -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  color: white;
+  padding: 0 16px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===== 顶部栏 ===== */
+.header {
+  width: 100%;
+  max-width: 800px;
+  height: 3em;
+  background-color: #444444;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  border-radius: 0 0 12px 12px;
+  padding: 0 12px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.header-left {
+  font-weight: 600;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-center {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.5px;
+}
+
+.header-right {
+  text-align: right;
+  font-size: 0.9rem;
+  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* ===== 卡片网格 ===== */
+.dashboard {
+  width: 100%;
+  max-width: 800px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 8px;
+}
+
+/* ===== 卡片样式 - 统一大小 ===== */
+.card {
+  background-color: #333333;
+  border-radius: 16px;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 160px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.1s ease,
+    box-shadow 0.2s ease;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  border: 1px solid #3a3a3a;
+  color: white;
+  text-decoration: none;
+  user-select: none;
+}
+
+.card:hover {
+  background-color: #4a4a4a;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.7);
+  border-color: #5a5a5a;
+}
+
+.card:active {
+  background-color: #5a5a5a !important;
+  transform: scale(0.96);
+  border-color: #777;
+}
+
+.card.disabled {
+  opacity: 0.7;
+  border-color: #3a3a3a;
+}
+
+.card.disabled:hover {
+  background-color: #3f3f3f;
+}
+
+.card.disabled:active {
+  background-color: #4f4f4f !important;
+}
+
+.card-icon {
+  font-size: 2.4rem;
+  line-height: 1;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.card-badge {
+  font-size: 0.65rem;
+  background: #555;
+  padding: 2px 12px;
+  border-radius: 30px;
+  color: #ddd;
+  margin-top: 4px;
+}
+
+.card-badge.ready {
+  background: #2a6b2a;
+  color: #b0ffb0;
+}
+
+.card-badge.pending {
+  background: #6b5a2a;
+  color: #ffe0a0;
+}
+
+.card-desc {
+  font-size: 0.65rem;
+  opacity: 0.5;
+  margin-top: 4px;
+}
+
+/* ===== 底部导航 ===== */
+.bottom-nav {
+  margin-top: 24px;
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bottom-nav-item {
+  background: #3a3a3a;
+  padding: 10px 24px;
+  border-radius: 40px;
+  color: white;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.2s;
+  border: 1px solid #555;
+}
+
+.bottom-nav-item:hover {
+  background: #4e4e4e;
+}
+
+.bottom-nav-item:active {
+  background: #5e5e5e;
+}
+
+.footer-note {
+  margin-top: 30px;
+  font-size: 0.8rem;
+  color: #888;
+  text-align: center;
+  border-top: 1px solid #333;
+  padding-top: 20px;
+  width: 100%;
+  max-width: 800px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 700px) {
+  .dashboard {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 500px) {
+  .header-center {
+    display: block;
+    font-size: 1rem;
+    letter-spacing: 0.3px;
+  }
+
+  .header-left {
+    font-size: 0.7rem;
+  }
+
+  .header-right {
+    font-size: 0.7rem;
+  }
+
+  .dashboard {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .card {
+    height: 140px;
+    padding: 14px 8px;
+  }
+
+  .card-icon {
+    font-size: 2rem;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-center {
+    font-size: 0.9rem;
+  }
+
+  .header-left {
+    font-size: 0.6rem;
+  }
+
+  .header-right {
+    font-size: 0.6rem;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .card {
+    height: 120px;
+    padding: 10px 6px;
+    border-radius: 12px;
+  }
+
+  .card-icon {
+    font-size: 1.6rem;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+  }
+
+  .card-badge {
+    font-size: 0.55rem;
+    padding: 1px 8px;
+  }
+
+  .card-desc {
+    font-size: 0.55rem;
+  }
+}

@@ -1,0 +1,8 @@
+# Name,   Type,  SubType,   Offset,    Size,      Flags
+# Note: if you have increased the bootloader size, make sure to update the offsets to avoid overlap
+# Flash total size 16MB(0x1000000)
+nvs,      data,  nvs,       0x9000,    0x6000,,             # 24KB
+phy_init, data,  phy,       0xf000,    0x1000,,             # 4KB
+factory,  app,   factory,   0x10000,   0x280000,,           # 2MB
+coredump, data,  coredump,  0x290000,  0x20000,,            # 128KB
+storage,  data,  fat,       0x2B0000,  0xD50000,,           # remain

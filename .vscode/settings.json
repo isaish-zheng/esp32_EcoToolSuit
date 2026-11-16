@@ -1,0 +1,30 @@
+{
+    "C_Cpp.intelliSenseEngine": "Tag Parser",
+    "idf.openOcdConfigs": [
+        "board/esp32s3-builtin.cfg"
+    ],
+    "idf.jtagFlashCommandExtraArgs": [
+        "no_clock_boost"
+    ],
+    "idf.customExtraVars": {
+        "IDF_TARGET": "esp32s3",
+        "IDF_CCACHE_ENABLE": "1"
+    },
+    "idf.useIDFKconfigStyle": true,
+    "idf.espIdfPathWin": "d:\\Espressif555\\frameworks\\esp-idf-v5.5.5",
+    "idf.toolsPathWin": "D:\\Espressif555",
+    "idf.pythonInstallPath": "D:\\Espressif555\\tools\\idf-python\\3.11.2\\python.exe",
+    "idf.flashType": "UART",
+    "idf.portWin": "COM14",
+    "idf.flashBaudRate": "921600",
+    "clangd.path": "D:\\Espressif555\\tools\\esp-clang\\esp-19.1.2_20250312\\esp-clang\\bin\\clangd.exe",
+    "clangd.arguments": [
+        "--background-index",
+        "--query-driver=**",
+        "--compile-commands-dir=d:\\Project\\espProject\\usb_msc_wireless_disk\\build"
+    ],
+    "editor.rulers": [
+        120
+    ],
+    "Codegeex.RepoIndex": true,
+}

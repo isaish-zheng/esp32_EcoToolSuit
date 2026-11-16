@@ -1,0 +1,11 @@
+dependencies:
+  cmake_utilities: '*'
+  idf: '>=5.0'
+description: LogRouter redirects and filters ESP logs to various storage media
+issues: https://github.com/espressif/esp-iot-solution/issues
+repository: git://github.com/espressif/esp-iot-solution.git
+repository_info:
+  commit_sha: ef13dcfd5aa18c4d6dca3d89d18173f8ae180a5f
+  path: components/utilities/log_router
+url: https://github.com/espressif/esp-iot-solution/tree/master/components/utilities/log_router
+version: 0.1.2

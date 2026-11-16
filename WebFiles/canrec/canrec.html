@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>多功能诊断仪 · CAN 记录</title>
+  <link href="./canrec_styles.css" rel="stylesheet">
+</head>
+
+<body>
+  <!-- 顶部栏 -->
+  <div class="header link-white">
+    <div class="header-left"><a href="/" class="home-link"
+        style="font-size:1.3rem;text-decoration:none;color:white;">🏠</a></div>
+    <div class="header-center">多功能诊断仪 · CAN 记录</div>
+    <div class="header-right"></div>
+  </div>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+
+    <!-- ===== 连接控制 ===== -->
+    <div class="control-section">
+      <div class="section-title">🔌 连接控制</div>
+      <div class="control-row">
+        <button type="button" id="connectBtn" class="button btn-primary">连接</button>
+        <button type="button" id="disconnectBtn" class="button btn-danger" disabled>断开</button>
+        <span id="connectionStatus" class="status-text disconnected">● 未连接</span>
+      </div>
+    </div>
+
+    <!-- ===== 参数配置 ===== -->
+    <div class="control-section">
+      <div class="section-title">⚙️ 参数配置</div>
+      <div class="config-grid">
+        <div class="config-item">
+          <label for="baudrate">波特率 (kbps)</label>
+          <select id="baudrate">
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="125">125</option>
+            <option value="250">250</option>
+            <option value="500" selected>500</option>
+            <option value="800">800</option>
+            <option value="1000">1000</option>
+          </select>
+        </div>
+        <div class="config-item" style="visibility:hidden;">
+          <label for="nodeId">节点地址</label>
+          <input type="text" id="nodeId" value="0x7C" placeholder="例如 0x7C">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 记录详情弹窗 ===== -->
+    <div id="canrecDetailOverlay" class="file-browser-overlay">
+      <div class="file-browser-modal">
+        <div class="file-browser-header">
+          <button type="button" class="button btn-sm btn-secondary" style="visibility:hidden;"></button>
+          <span class="file-browser-title" style="flex:1;text-align:center;">记录详情</span>
+          <button type="button" id="canrecDetailCloseBtn" class="file-browser-close">✕</button>
+        </div>
+        <div class="alarm-detail-info">
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">开始时间</span>
+            <span class="alarm-detail-info-value" id="canrecDetailStart">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">结束时间</span>
+            <span class="alarm-detail-info-value" id="canrecDetailEnd">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">帧数</span>
+            <span class="alarm-detail-info-value" id="canrecDetailCount">-</span>
+          </div>
+          <div class="alarm-detail-info-row">
+            <span class="alarm-detail-info-label">状态</span>
+            <span class="alarm-detail-info-value" id="canrecDetailStatus">-</span>
+          </div>
+        </div>
+        <div class="file-browser-footer">
+          <button type="button" id="canrecDetailDeleteBtn" class="button btn-danger">删除</button>
+          <button type="button" id="canrecDetailExportBtn" class="button btn-success">导出</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 总线记录 ===== -->
+    <div class="control-section" id="canrecDataSection">
+      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="flex-shrink:0;">📝 总线记录</span>
+        <div class="section-title-actions">
+          <span id="canRxIndicator" class="can-rx-indicator" title="收到 CAN 数据"></span>
+          <button type="button" id="canrecStartBtn" class="button btn-sm btn-success" style="flex-shrink:0;">启动</button>
+          <button type="button" id="canrecStopBtn" class="button btn-sm btn-danger" style="flex-shrink:0;"
+            disabled>停止</button>
+        </div>
+      </div>
+      <div class="canrec-table-container">
+        <table class="canrec-table">
+          <thead>
+            <tr>
+              <td>StartTime</td>
+              <td>StopTime</td>
+              <td>Frames</td>
+            </tr>
+          </thead>
+          <tbody id="canrecTableBody">
+            <!-- 动态生成 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== 消息日志 ===== -->
+    <div class="control-section message-section">
+      <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>💬 消息日志</span>
+        <button type="button" id="clearMsgBtn" class="button btn-sm btn-secondary" style="flex-shrink:0;">清空</button>
+      </div>
+      <div class="message-container" id="messageContainer">
+        <div class="message system"><span class="time">[系统]</span>准备就绪</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer-note ">多功能诊断仪 · V0.0.1</div>
+
+  <!-- 加载脚本 -->
+  <script>
+    function loadScript(src, timeout = 10000) {
+      console.log(`Loading JS script, src="${src}"`);
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        const timer = setTimeout(() => {
+          script.remove();
+          reject(new Error(`Timeout, src="${src}"`));
+        }, timeout);
+        script.onload = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        script.onerror = () => {
+          clearTimeout(timer);
+          reject(new Error(`Error, src="${src}"`));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function loadWithFallback(primary, backup, name) {
+      return loadScript(primary).catch((err) => {
+        console.error(err.message);
+        if (backup) {
+          console.warn('Use the backup JS script');
+          return loadScript(backup).catch((err2) => {
+            console.error(err2.message);
+            throw new Error(`${name} 脚本加载失败`);
+          });
+        } else {
+          throw new Error(`${name} 脚本加载失败`);
+        }
+      });
+    }
+
+    loadWithFallback(
+      'https://cdn.jsdmirror.com/npm/exceljs@4.4.0/dist/exceljs.min.js',
+      'https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js',
+      'ExcelJS')
+      .then(() => loadWithFallback('./canrec_scripts.js', null, 'CANREC'))
+      .then(() => console.log('All JS scripts loaded successfully'))
+      .catch(err => {
+        console.error(err.message);
+        alert(err.message + '，请检查网络连接后刷新页面重试！');
+      });
+  </script>
+</body>
+
+</html>

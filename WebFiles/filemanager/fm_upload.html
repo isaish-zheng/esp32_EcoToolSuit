@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>多功能诊断仪 · 文件上传</title>
+  <link href="/filemanager/fm_upload_styles.css" rel="stylesheet" />
+  <script src="/filemanager/fm_upload_scripts.js" defer></script>
+</head>
+
+<body>
+  <!-- ===== 加载遮罩 ===== -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <span class="loading-text">上传中...</span>
+    </div>
+  </div>
+
+  <!-- ===== 顶部栏 ===== -->
+  <div class="header link-white">
+    <div class="header-left">
+      <a href="/" class="home-link">🏠</a>
+    </div>
+    <div class="header-center">多功能诊断仪 · 文件上传</div>
+    <div class="header-right"></div>
+  </div>
+
+  <!-- ===== 按钮区域 ===== -->
+  <div class="link-white buttons-wrap">
+    <div class="buttons-container">
+      <a id="return-button" class="button" href="/filemanager/">📁 返回</a>
+      <a id="refresh-button" class="button" href="">🔄 刷新</a>
+    </div>
+    <div class="path-row">
+      <span style="color:#888;font-size:0.8rem;flex-shrink:0;">当前路径：</span>
+      <span id="pathDisplay"
+        style="color:#4fc3f7;font-size:0.85rem;font-family:monospace;word-break:break-all;line-height:1.4;"></span>
+    </div>
+  </div>
+
+  <!-- ===== 上传区域 ===== -->
+  <div class="upload-container">
+    <div id="uploadArea" class="upload-area">
+      <div class="upload-icon">📤</div>
+      <div class="upload-text">拖放文件到这或点击选择文件</div>
+    </div>
+
+    <div id="uploadForm" class="upload-form">
+      <table class="form-table">
+        <tr>
+          <td class="label-cell"><label for="uploadPath">目标路径：</label></td>
+          <td class="input-cell">
+            <input type="text" id="uploadPath" class="form-input" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <div id="pathError" class="error"></div>
+          </td>
+        </tr>
+        <tr>
+          <td class="label-cell"><label for="fileName">文件名称：</label></td>
+          <td class="input-cell">
+            <input type="text" id="fileName" maxlength="32" class="form-input" />
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <div id="nameError" class="error"></div>
+          </td>
+        </tr>
+      </table>
+
+      <button id="uploadButton" class="button submit-btn" disabled>📤 上传</button>
+      <div id="progress" class="progress-text"></div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer-note">多功能诊断仪 · V0.0.1</div>
+</body>
+
+</html>

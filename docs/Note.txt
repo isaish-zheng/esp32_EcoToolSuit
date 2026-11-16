@@ -1,0 +1,213 @@
+/**********************************************************/
+picolibc
+/**********************************************************/
+
+
+使用ESP-IDF5.5.5时若将newlibc改为picolibc在编译项目时需要根据提示包含相应的头文件
+
+
+/**********************************************************/
+canopennode
+/**********************************************************/
+
+
+canopennode/CMakeLists.txt
+[28] REQUIRES esp_driver_twai 改为 REQUIRES can_wrap
+
+
+canopennode/ports/CO_driver_esp32.h
+[17] #include "esp_twai.h" 改为 #include "can_wrap.h"
+
+[62]
+#define CO_CANrxMsg_readIdent(msg) (((const twai_frame_t *)(msg))->header.id & ~CO_ID_FLAG_RTR)
+#define CO_CANrxMsg_readDLC(msg)   (((const twai_frame_t *)(msg))->header.dlc)
+#define CO_CANrxMsg_readData(msg)  (((const twai_frame_t *)(msg))->buffer)
+改为
+#define CO_CANrxMsg_readIdent(msg) (((const can_wrap_frame_t *)(msg))->header.id & ~CO_ID_FLAG_RTR)
+#define CO_CANrxMsg_readDLC(msg)   (((const can_wrap_frame_t *)(msg))->header.dlc)
+#define CO_CANrxMsg_readData(msg)  (((const can_wrap_frame_t *)(msg))->buffer)
+
+[76] twai_frame_t tx_frame; 改为 can_wrap_frame_t tx_frame;
+[77] uint8_t data[8]; 改为 uint8_t *data;
+[121] 增加函数声明 esp_err_t co_twai_rx_done_callback(const can_wrap_frame_t* frame, void* user_ctx);
+
+
+canopennode/ports/CO_driver_esp32.c
+[17]
+void CO_SDOserver_init(void *SDO, void *CANdev, void *OD) {}
+void CO_SDOserver_process(void *SDO, bool_t NMTisPreOrOperational, uint32_t timeDifference_us, uint32_t *timerNext_us) {}
+改为
+int CO_SDOserver_init(void* SDO, void* OD, void* OD_1200_SDOsrvPar, uint8_t nodeId, uint16_t SDOtimeoutTime_ms,
+                      void* CANdevRx, uint16_t CANdevRxIdx, void* CANdevTx, uint16_t CANdevTxIdx, uint32_t* errInfo) {
+    return 0;
+}
+int CO_SDOserver_process(void* SDO, bool_t NMTisPreOrOperational, uint32_t timeDifference_us, uint32_t* timerNext_us) {
+    return 0;
+}
+匹配函数原型，否则在未启用Sever时会产生错误。
+
+[29] 重写函数
+static bool co_twai_rx_done_callback(twai_node_handle_t handle, const twai_rx_done_event_data_t *edata, void *user_ctx)
+{
+    CO_CANmodule_t *CANmodule = (CO_CANmodule_t *)user_ctx;
+
+    uint8_t rx_buffer[8];
+    twai_frame_t rx_frame = {
+        .buffer = rx_buffer,
+        .buffer_len = sizeof(rx_buffer),
+    };
+    ESP_RETURN_ON_FALSE_ISR(ESP_OK == twai_node_receive_from_isr((twai_node_handle_t)CANmodule->CANptr, &rx_frame), false, TAG, "co_twai_rx_done_callback twai_node_receive_from_isr failed");
+
+    ESP_EARLY_LOGD(TAG, "Rx %3lx [%d] %x %x %x %x %x %x %x %x", rx_frame.header.id, rx_frame.header.dlc, rx_frame.buffer[0], rx_frame.buffer[1], rx_frame.buffer[2], rx_frame.buffer[3], rx_frame.buffer[4], rx_frame.buffer[5], rx_frame.buffer[6], rx_frame.buffer[7]);
+    rx_frame.header.id |= rx_frame.header.rtr ? CO_ID_FLAG_RTR : 0U;
+    for (uint16_t i = 0U; i < CANmodule->rxSize; i++) {
+        CO_CANrx_t *buffer = &CANmodule->rxArray[i];
+        if ((((rx_frame.header.id ^ buffer->ident) & buffer->mask) == 0U) && buffer->CANrx_callback) {
+            buffer->CANrx_callback(buffer->object, &rx_frame);
+            break;
+        }
+    }
+    return true;
+}
+为
+esp_err_t co_twai_rx_done_callback(const can_wrap_frame_t* frame, void* user_ctx)
+{
+	CO_CANmodule_t *CANmodule = (CO_CANmodule_t *)user_ctx;
+
+    ESP_EARLY_LOGD(TAG, "Rx %3lx [%d] %x %x %x %x %x %x %x %x", frame.header.id, frame.header.dlc,
+                   frame.buffer[0], frame.buffer[1], frame.buffer[2], frame.buffer[3], frame.buffer[4],
+                   frame.buffer[5], frame.buffer[6], frame.buffer[7]);
+
+    frame.header.id |= frame.header.rtr ? CO_ID_FLAG_RTR : 0U;
+    for (uint16_t i = 0U; i < CANmodule->rxSize; i++) {
+        CO_CANrx_t* buffer = &CANmodule->rxArray[i];
+        if ((((frame.header.id ^ buffer->ident) & buffer->mask) == 0U) && buffer->CANrx_callback) {
+            buffer->CANrx_callback(buffer->object, &frame);
+            break;
+        }
+    }
+
+    return ESP_OK;
+}
+
+[51] 注释掉函数
+static bool co_twai_state_callback(twai_node_handle_t handle, const twai_state_change_event_data_t* edata,
+                                   void* user_ctx) {
+    CO_CANmodule_t* CANmodule = (CO_CANmodule_t*)user_ctx;
+    const char* twai_state_name[] = {"ERROR_ACTIVE", "ERROR_WARNING", "ERROR_PASSIVE", "BUS_OFF"};
+    ESP_EARLY_LOGI(TAG, "State changed: %s -> %s", twai_state_name[edata->old_sta], twai_state_name[edata->new_sta]);
+
+    portENTER_CRITICAL_ISR(&CANmodule->state_lock);
+    uint16_t COError = CANmodule->CANerrorStatus;
+    COError &= ~(CO_CAN_ERRTX_BUS_OFF | CO_CAN_ERRTX_WARNING | CO_CAN_ERRTX_PASSIVE | CO_CAN_ERRRX_WARNING |
+                 CO_CAN_ERRRX_PASSIVE);
+    switch (edata->new_sta) {
+        case TWAI_ERROR_WARNING:
+            COError |= CO_CAN_ERRTX_WARNING | CO_CAN_ERRRX_WARNING;
+            break;
+        case TWAI_ERROR_PASSIVE:
+            COError |= CO_CAN_ERRTX_PASSIVE | CO_CAN_ERRRX_PASSIVE;
+            break;
+        case TWAI_ERROR_BUS_OFF:
+            COError |= CO_CAN_ERRTX_BUS_OFF;
+            break;
+        default:
+            break;
+    }
+    CANmodule->CANerrorStatus = COError;
+    portEXIT_CRITICAL_ISR(&CANmodule->state_lock);
+
+    return true;
+}
+
+[117] 注释掉
+twai_event_callbacks_t cbs = {
+	.on_rx_done = co_twai_rx_done_callback,
+	.on_state_change = co_twai_state_callback,
+};
+ESP_RETURN_ON_FALSE(ESP_OK == twai_node_register_event_callbacks((twai_node_handle_t)CANptr, &cbs, CANmodule),
+					CO_ERROR_SYSCALL, TAG, "CO_CANmodule_init twai_node_register_event_callbacks failed");
+					
+[130] 注释掉
+ESP_RETURN_ON_FALSE(ESP_OK == twai_node_enable((twai_node_handle_t)CANmodule->CANptr), , TAG,
+                        "CO_CANsetNormalMode twai_node_enable failed");
+
+[139] 增加_lock_close(&CANmodule->tx_mutex); 进行释放资源，否则会产生内存泄露。
+	
+[141] 注释掉
+if (CANmodule->CANptr) {
+	ESP_RETURN_ON_FALSE(ESP_OK == twai_node_disable((twai_node_handle_t)CANmodule->CANptr), , TAG,
+						"CO_CANmodule_disable twai_node_disable failed");
+}
+
+[172] buffer->tx_frame.buffer = buffer->data;
+改为 buffer->data = buffer->tx_frame.buffer;
+
+[188] if (ESP_OK != twai_node_transmit((twai_node_handle_t)CANmodule->CANptr, &buffer->tx_frame, 0U)) {...}
+改为 if (ESP_OK != can_wrap_transmit(&buffer->tx_frame)) {...}
+
+
+canopennode/CANopenNode/CANopen.c
+[282]
+#define CO_CNT_ALL_RX_MSGS (CO_RX_IDX_LSS_MST + (uint16_t)CO_RX_CNT_LSS_MST)
+改为
+#define CO_CNT_ALL_RX_MSGS (CO_RX_IDX_LSS_MST + (uint16_t)CO_RX_CNT_LSS_MST + 1)
+由于一些节点（如GPS）的通信，CAN报文的8字节数据都是加密的，CANopen应用层无法处理，故在接收加密节点的响应时，
+需要注册自定义接收回调，此时需要指定CAN ID和一个未使用的索引，此索引绑定一个接收缓冲，也就是此处"+ 1"多出的索引。
+索引总数可以在CO_new函数中末尾处通过打印CO_GET_CO(CNT_ALL_RX_MSGS)获取，注意索引为0基，最后一个可用索引为CO_GET_CO(CNT_ALL_RX_MSGS) - 1
+
+
+/**********************************************************/
+log_router
+/**********************************************************/
+
+
+log_router/log_router.c
+[358] new_log_router->log_fp = fopen(file_path, "a");
+改为 new_log_router->log_fp = fopen(file_path, "w");
+将原来的追加写改为清空重写，编译生产固件需关闭日志记录。
+
+
+/**********************************************************/
+esp_isotp
+/**********************************************************/
+
+
+esp_isotp/CMakeLists.txt
+[5] REQUIRES esp_driver_twai 改为 REQUIRES can_wrap
+
+
+esp_isotp/inc/esp_isotp.h
+[44] 注释掉 #include "esp_twai.h"
+[45] #include "esp_twai_types.h" 改为 #include "can_wrap.h"
+
+[77] esp_err_t esp_isotp_new_transport(twai_node_handle_t twai_node, const esp_isotp_config_t *config, esp_isotp_handle_t *out_handle);
+改为 esp_err_t esp_isotp_new_transport(can_wrap_handle_t can_wrap, const esp_isotp_config_t *config, esp_isotp_handle_t *out_handle);
+
+[155] 增加函数声明 esp_err_t esp_isotp_set_tx_id(esp_isotp_handle_t handle, uint32_t tx_id);
+[165] 增加函数声明 esp_err_t esp_isotp_rx_frame_cb(const can_wrap_frame_t* frame, void* user_ctx);
+
+
+esp_isotp/src/esp_isotp.c
+[22] typedef struct esp_isotp_link_t {};
+结构中[24] twai_node_handle_t twai_node; 改为 can_wrap_handle_t can_wrap;
+
+[33] static IRAM_ATTR bool esp_isotp_rx_callback(twai_node_handle_t handle, const twai_rx_done_event_data_t *edata, void *user_ctx){...}
+改为 static esp_err_t _rx_frame(const can_wrap_frame_t* frame, void* user_ctx) {...}
+以使用can_wrap。
+
+[42] 增加函数 esp_err_t esp_isotp_rx_frame_cb(const can_wrap_frame_t* frame, void* user_ctx) {...}
+收到can帧时调用此函数将帧数据传递到isotp。
+
+[59] int isotp_user_send_can(const uint32_t arbitration_id, const uint8_t *data, const uint8_t size, void *user_data){...}
+同时修改函数体以使用can_wrap。
+
+[84] esp_err_t esp_isotp_new_transport(twai_node_handle_t twai_node, const esp_isotp_config_t *config, esp_isotp_handle_t *out_handle){...}
+函数改为 esp_err_t esp_isotp_new_transport(can_wrap_handle_t can_wrap, const esp_isotp_config_t *config, esp_isotp_handle_t *out_handle){...}
+同时修改函数体以使用can_wrap。
+
+[171] esp_err_t esp_isotp_delete(esp_isotp_handle_t handle){}
+函数中注释[176] ESP_RETURN_ON_ERROR(twai_node_disable(handle->twai_node), TAG, "Failed to disable TWAI node");
+
+[185]增加函数esp_err_t esp_isotp_set_tx_id(esp_isotp_handle_t handle, uint32_t tx_id) {...}
+可以更改发送报文的CAN ID，以便在使用UDS协议时切换功能地址和物理地址。
