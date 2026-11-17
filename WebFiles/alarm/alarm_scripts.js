@@ -172,9 +172,10 @@ function formatDbcMsgId(rawId) {
  * @async
  * @param {ArrayBuffer} data - Excel file data
  * @param {string} assignedSheet - Name of the sheet to parse
+ * @param {boolean} isStrictMatch - Whether to strictly match the sheet name
  * @returns {Map<number, Map<number, Object>>} Map of AlarmDataObject
  */
-async function parseAlarmExcel(data, assignedSheet) {
+async function parseAlarmExcel(data, assignedSheet, isStrictMatch) {
   /**
    * Get the text value from an ExcelJS cell.
    * Handle merged cells, rich text, formula results, etc.
@@ -223,14 +224,21 @@ async function parseAlarmExcel(data, assignedSheet) {
 
   let worksheet = null;
   workbook.eachSheet((sheet) => {
-    if (!worksheet && sheet.name.toLowerCase().includes(assignedSheet.toLowerCase())) {
-      worksheet = sheet;
+    if (isStrictMatch) {
+      if (sheet.name === assignedSheet) {
+        worksheet = sheet;
+      }
+    } else {
+      if (!worksheet && sheet.name.toLowerCase().includes(assignedSheet.toLowerCase())) {
+        worksheet = sheet;
+      }
     }
   });
 
   if (!worksheet) {
-    console.warn(`未找到名称含 '${assignedSheet}' 的工作表`);
-    throw new Error(`未找到名称含 '${assignedSheet}' 的工作表`);
+    const msg = `未找到名称${isStrictMatch ? "为" : "含"} '${assignedSheet}' 的工作表`;
+    console.warn(msg);
+    throw new Error(msg);
   }
 
   // Get the first row of the worksheet as header
@@ -1255,7 +1263,7 @@ class Controller {
    */
   async _parseAlarmFile(data) {
     try {
-      const alarmMap = await parseAlarmExcel(data, "诊断");
+      const alarmMap = await parseAlarmExcel(data, "诊断", true);
       if (!alarmMap || alarmMap.size === 0) {
         throw new Error("未找到有效的报警对象");
       }

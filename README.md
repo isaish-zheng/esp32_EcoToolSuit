@@ -22,7 +22,7 @@
 **IDE**
 - [VS Code](https://code.visualstudio.com/Download)
   - `ESP-IDF`扩展插件(版本`1.11.2`)
-- [ESP-IDF 5.5.5](https://dl.espressif.cn/dl/esp-idf/)
+- [ESP-IDF 5.5.6](https://dl.espressif.cn/dl/esp-idf/)
 
 ---
 
@@ -37,11 +37,12 @@
   - `TTP223`触摸按键 * 2，用于显示屏翻页
   - 4位拨码开关 * 1，用于使能终端电阻、开启USB MSC
 
-- 其它，详见[BOM](docs/BOM.xlsx)
+- 其它，见[BOM](docs/BOM.xlsx)
 
 ---
 
 ## TODO
+- 更详细的`README`
 - 通过`WASM`利用`Python`的`A2L`解析库解析`A2L`文件，转为`JSON`格式供`JS`脚本使用
 - 实现`CCP`协议的测量与标定，支持`VALUE\CURVE\MAP`类型的标定
 
